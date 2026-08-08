@@ -3,6 +3,7 @@
 // ============================================================
 
 import { useState, useRef, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   Search,
   Bell,
@@ -19,6 +20,7 @@ import { mockSettings } from '../../data/mockData';
 
 export default function TopNav() {
   const { state, dispatch } = useApp();
+  const navigate = useNavigate();
   const [showNotifications, setShowNotifications] = useState(false);
   const [showProfile, setShowProfile] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -26,6 +28,11 @@ export default function TopNav() {
   const profileRef = useRef<HTMLDivElement>(null);
 
   const unreadCount = state.notifications.filter(n => !n.read).length;
+
+  const handleSignOut = () => {
+    dispatch({ type: 'LOGOUT' });
+    navigate('/login');
+  };
 
   // Close dropdowns on outside click
   useEffect(() => {
@@ -162,14 +169,28 @@ export default function TopNav() {
           {showProfile && (
             <div className="absolute right-0 top-12 w-56 bg-white border border-gray-200 rounded-xl shadow-xl z-50 py-1">
               <div className="px-4 py-3 border-b border-gray-100">
-                <p className="text-sm font-semibold text-gray-800">Ramesh Sharma</p>
-                <p className="text-xs text-gray-500">Owner</p>
+                <p className="text-sm font-semibold text-gray-800">
+                  {state.user?.name || 'Ramesh Sharma'}
+                </p>
+                <p className="text-xs text-gray-500">{state.user?.role || 'Owner'}</p>
               </div>
-              <button className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-gray-600 hover:bg-gray-50 transition-colors">
+              <button
+                onClick={() => {
+                  setShowProfile(false);
+                  navigate('/settings');
+                }}
+                className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-gray-600 hover:bg-gray-50 transition-colors text-left"
+              >
                 <Settings className="w-4 h-4" />
                 Settings
               </button>
-              <button className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 transition-colors">
+              <button
+                onClick={() => {
+                  setShowProfile(false);
+                  handleSignOut();
+                }}
+                className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 transition-colors text-left"
+              >
                 <LogOut className="w-4 h-4" />
                 Sign out
               </button>

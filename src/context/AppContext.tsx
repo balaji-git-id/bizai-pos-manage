@@ -26,6 +26,13 @@ import { generateId } from '../utils/formatters';
 
 // ─── State Shape ─────────────────────────────────────────────
 
+export interface UserProfile {
+  name: string;
+  email: string;
+  role: string;
+  shopName: string;
+}
+
 export interface AppState {
   products: Product[];
   cart: CartItem[];
@@ -36,7 +43,14 @@ export interface AppState {
   purchases: Purchase[];
   notifications: Notification[];
   sidebarOpen: boolean;
+  isAuthenticated: boolean;
+  user: UserProfile | null;
 }
+
+const savedAuth = localStorage.getItem('bizai_auth');
+const initialUser: UserProfile = savedAuth
+  ? JSON.parse(savedAuth)
+  : { name: 'Ramesh Sharma', email: 'owner@bizai.com', role: 'Owner', shopName: 'Sharma General Store' };
 
 const initialState: AppState = {
   products: mockProducts,
@@ -48,11 +62,15 @@ const initialState: AppState = {
   purchases: mockPurchases,
   notifications: mockNotifications,
   sidebarOpen: true,
+  isAuthenticated: savedAuth !== null ? true : true, // default to true or saved state
+  user: initialUser,
 };
 
 // ─── Actions ─────────────────────────────────────────────────
 
 type Action =
+  | { type: 'LOGIN'; payload: UserProfile }
+  | { type: 'LOGOUT' }
   | { type: 'ADD_TO_CART'; payload: Product }
   | { type: 'REMOVE_FROM_CART'; payload: string }
   | { type: 'UPDATE_CART_QUANTITY'; payload: { productId: string; quantity: number } }
@@ -75,6 +93,23 @@ type Action =
 
 function appReducer(state: AppState, action: Action): AppState {
   switch (action.type) {
+    case 'LOGIN': {
+      localStorage.setItem('bizai_auth', JSON.stringify(action.payload));
+      return {
+        ...state,
+        isAuthenticated: true,
+        user: action.payload,
+      };
+    }
+
+    case 'LOGOUT': {
+      localStorage.removeItem('bizai_auth');
+      return {
+        ...state,
+        isAuthenticated: false,
+        user: null,
+      };
+    }
     case 'ADD_TO_CART': {
       const existing = state.cart.find(item => item.product.id === action.payload.id);
       if (existing) {
