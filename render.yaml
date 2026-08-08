@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: magicspeed
+    name: bizai-pos-manage
     runtime: static
     buildCommand: npm run build
     staticPublishPath: ./dist
